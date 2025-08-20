@@ -12,6 +12,7 @@ class AudioController extends GetxController {
   String auther = "";
   String title = "";
   String dec = "";
+  Rx<RxStatus> audioStatus = RxStatus.loading().obs;
 
   @override
   void onInit() {
@@ -34,7 +35,14 @@ class AudioController extends GetxController {
   }
 
   Future<void> setUrl(String url) async {
-    await player.setUrl(url);
+    audioStatus.value = RxStatus.loading();
+    try {
+      await player.setUrl(url);
+      audioStatus.value = RxStatus.success();
+    } catch (e) {
+      print(e);
+      audioStatus.value = RxStatus.error();
+    }
   }
 
   void playPause() {
